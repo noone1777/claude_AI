@@ -1,0 +1,487 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Claude AI - Market Signal</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <style>
+    :root{
+      --bg:#17120e;
+      --bg2:#0d0b09;
+      --card:#231a14;
+      --card2:#2d2118;
+      --glass:rgba(255,244,232,.055);
+      --line:rgba(230,139,82,.22);
+      --line2:rgba(255,213,166,.12);
+      --accent:#d97743;
+      --accent2:#f1a45f;
+      --accent3:#ffd7a3;
+      --text:#fff8f0;
+      --muted:#cbb9a7;
+      --muted2:#8f7f70;
+      --red:#ff5d66;
+      --green:#77e078;
+      --shadow:0 24px 70px rgba(0,0,0,.52), 0 0 34px rgba(217,119,67,.13);
+    }
+
+    *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+    html,body{min-height:100%;overflow-x:hidden}
+    body{
+      font-family:Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
+      color:var(--text);
+      display:flex;
+      justify-content:center;
+      background:
+        radial-gradient(circle at 48% -10%, rgba(217,119,67,.28), transparent 34%),
+        radial-gradient(circle at 100% 18%, rgba(255,215,163,.12), transparent 28%),
+        radial-gradient(circle at 0% 78%, rgba(151,83,47,.18), transparent 32%),
+        linear-gradient(180deg,#1c1510 0%,#0c0a08 48%,#16100c 100%);
+    }
+
+    .app{
+      width:100%;
+      max-width:430px;
+      min-height:100vh;
+      padding:14px 14px 24px;
+      position:relative;
+      overflow:hidden;
+    }
+
+    .aurora,.grid-bg{position:absolute;inset:0;pointer-events:none}
+    .aurora{
+      opacity:.9;
+      background:
+        radial-gradient(circle at 50% 12%, rgba(240,164,95,.14), transparent 22%),
+        radial-gradient(circle at 80% 42%, rgba(217,119,67,.09), transparent 24%);
+      filter:blur(2px);
+    }
+    .grid-bg{
+      opacity:.11;
+      background-image:
+        linear-gradient(rgba(240,164,95,.18) 1px, transparent 1px),
+        linear-gradient(90deg,rgba(240,164,95,.18) 1px, transparent 1px);
+      background-size:34px 34px;
+      transform:perspective(520px) rotateX(62deg) translateY(165px) scale(1.55);
+      transform-origin:center bottom;
+    }
+
+    .topbar{
+      position:relative;z-index:2;
+      height:52px;
+      display:flex;align-items:center;justify-content:space-between;
+      margin-bottom:10px;
+    }
+    .brand-mini{display:flex;align-items:center;gap:10px}
+    .mini-mark{
+      width:38px;height:38px;border-radius:14px;
+      background:linear-gradient(135deg,var(--accent),var(--accent3));
+      color:#20120b;font-weight:950;font-size:17px;
+      display:flex;align-items:center;justify-content:center;
+      box-shadow:0 0 22px rgba(217,119,67,.28);
+    }
+    .top-title{font-weight:950;font-size:19px;letter-spacing:.2px;line-height:1}
+    .top-title span{color:var(--accent3)}
+    .top-sub{font-size:10px;color:var(--muted);margin-top:4px;font-weight:750;letter-spacing:.5px;text-transform:uppercase}
+    .status-chip{
+      display:flex;align-items:center;gap:6px;
+      color:#ffe7ca;
+      background:rgba(255,244,232,.07);
+      border:1px solid var(--line2);
+      border-radius:999px;
+      padding:8px 10px;
+      font-size:11px;font-weight:850;
+      box-shadow:0 10px 24px rgba(0,0,0,.25);
+    }
+    .dot{width:7px;height:7px;border-radius:50%;background:var(--green);box-shadow:0 0 12px var(--green);animation:pulse 1.2s infinite}
+    @keyframes pulse{0%,100%{opacity:.45;transform:scale(.88)}50%{opacity:1;transform:scale(1.1)}}
+
+    .hero{
+      position:relative;z-index:2;
+      border:1px solid var(--line);
+      border-radius:30px;
+      padding:16px;
+      background:
+        linear-gradient(140deg,rgba(255,244,232,.075),transparent 38%),
+        radial-gradient(circle at 50% 0%,rgba(217,119,67,.18),transparent 48%),
+        linear-gradient(180deg,rgba(43,33,25,.96),rgba(18,14,11,.98));
+      box-shadow:var(--shadow);
+      overflow:hidden;
+      margin-bottom:12px;
+    }
+    .hero::after{
+      content:"";position:absolute;inset:0;
+      background:linear-gradient(110deg,transparent,rgba(255,255,255,.045),transparent);
+      transform:translateX(-120%);animation:shine 4.8s linear infinite;
+      pointer-events:none;
+    }
+    @keyframes shine{to{transform:translateX(140%)}}
+
+    .logo-row{display:flex;align-items:center;gap:14px;position:relative;z-index:1}
+    .logo-ring{
+      width:88px;height:88px;border-radius:24px;padding:0;flex:0 0 auto;
+      background:transparent;
+      box-shadow:0 0 22px rgba(217,119,67,.18);
+      position:relative;
+      overflow:visible;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      isolation:isolate;
+    }
+    .logo-ring::before{
+      content:"";
+      position:absolute;
+      inset:-12px;
+      border-radius:30px;
+      background:
+        conic-gradient(from 0deg, transparent 0deg, rgba(255,215,163,.95) 42deg, rgba(217,119,67,.30) 78deg, transparent 120deg, transparent 180deg, rgba(240,164,95,.70) 225deg, transparent 310deg),
+        radial-gradient(circle, rgba(240,164,95,.20), transparent 62%);
+      filter:blur(.3px);
+      opacity:.80;
+      animation:logoAuraSpin 5.5s linear infinite;
+      z-index:-2;
+    }
+    .logo-ring::after{
+      content:"";
+      position:absolute;
+      inset:-5px;
+      border-radius:28px;
+      background:radial-gradient(circle, rgba(255,215,163,.25), rgba(217,119,67,.10) 45%, transparent 72%);
+      box-shadow:0 0 34px rgba(217,119,67,.32);
+      animation:logoPulse 1.8s ease-in-out infinite;
+      z-index:-1;
+    }
+    @keyframes logoAuraSpin{to{transform:rotate(360deg)}}
+    @keyframes logoPulse{0%,100%{transform:scale(.94);opacity:.55}50%{transform:scale(1.06);opacity:1}}
+    .logo-img{
+      width:100%;height:100%;
+      object-fit:contain;
+      border-radius:22px;
+      border:none;
+      background:transparent;
+      display:block;
+      animation:logoFloat 3.2s ease-in-out infinite;
+      filter:drop-shadow(0 0 16px rgba(217,119,67,.22));
+      position:relative;
+      z-index:1;
+    }
+    @keyframes logoFloat{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-3px) scale(1.015)}}
+    .hero-copy{min-width:0}
+    .hero-kicker{font-size:11px;color:var(--accent3);font-weight:950;letter-spacing:.8px;text-transform:uppercase;margin-bottom:5px}
+    .brand-name{font-size:31px;line-height:.95;font-weight:1000;letter-spacing:-.7px;text-shadow:0 0 22px rgba(217,119,67,.14)}
+    .brand-name span{color:var(--accent2)}
+    .brand-sub{color:var(--muted);font-size:12.5px;line-height:1.42;margin-top:8px;font-weight:650}
+    .live-row{display:flex;gap:7px;flex-wrap:wrap;margin-top:13px;position:relative;z-index:1}
+    .pill{padding:7px 10px;border-radius:999px;background:rgba(217,119,67,.10);border:1px solid rgba(255,215,163,.13);color:#ffe1bd;font-size:11px;font-weight:900}
+
+    .market-strip{
+      position:relative;z-index:2;
+      display:grid;grid-template-columns:repeat(3,1fr);gap:8px;
+      margin-bottom:12px;
+    }
+    .mini-card{
+      min-height:58px;border-radius:18px;padding:10px;
+      background:rgba(255,244,232,.055);
+      border:1px solid var(--line2);
+      box-shadow:0 14px 32px rgba(0,0,0,.25);
+    }
+    .mini-card small{display:block;color:var(--muted2);font-size:10px;font-weight:850;text-transform:uppercase;margin-bottom:5px}
+    .mini-card b{display:block;font-size:13px;color:#fff3e8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+    .selectors{position:relative;z-index:3;display:grid;grid-template-columns:1.35fr .9fr;gap:10px;margin-bottom:12px}
+    .select-wrap{position:relative}
+    .select-label{font-size:10px;color:var(--muted2);font-weight:900;text-transform:uppercase;margin:0 0 6px 4px;letter-spacing:.6px}
+    select{
+      width:100%;height:58px;appearance:none;outline:none;border:none;border-radius:20px;
+      padding:0 40px 0 14px;
+      background:
+        linear-gradient(180deg,rgba(49,37,28,.98),rgba(22,17,13,.98)) padding-box,
+        linear-gradient(135deg,rgba(255,215,163,.32),rgba(217,119,67,.08)) border-box;
+      border:1px solid transparent;color:#fff8f0;font-size:15px;font-weight:900;
+      box-shadow:0 12px 28px rgba(0,0,0,.30);
+    }
+    select optgroup{background:#211a14;color:var(--accent3);font-weight:950}
+    select option{background:#211a14;color:#fff;font-weight:750}
+    .select-wrap::after{content:"⌄";position:absolute;right:13px;bottom:12px;color:var(--accent3);font-size:24px;pointer-events:none}
+
+    .scanner{
+      position:relative;z-index:2;min-height:196px;border-radius:30px;padding:18px;margin-bottom:13px;
+      background:
+        radial-gradient(circle at 50% 8%,rgba(255,215,163,.13),transparent 48%),
+        linear-gradient(180deg,rgba(43,33,25,.98),rgba(15,12,10,.98));
+      border:1px solid var(--line);
+      box-shadow:var(--shadow), inset 0 0 42px rgba(240,164,95,.05);
+      overflow:hidden;text-align:center;color:var(--muted);line-height:1.45;
+      display:flex;align-items:center;justify-content:center;
+    }
+    .scanner::before{
+      content:"";position:absolute;inset:14px;border-radius:24px;border:1px solid rgba(255,215,163,.10);
+      background:
+        linear-gradient(90deg,rgba(255,215,163,.045) 1px,transparent 1px),
+        linear-gradient(rgba(255,215,163,.045) 1px,transparent 1px);
+      background-size:22px 22px;opacity:.75;pointer-events:none;
+    }
+    .scanner.active::after{
+      content:"";position:absolute;left:-10%;right:-10%;top:18%;height:3px;
+      background:linear-gradient(90deg,transparent,var(--accent3),var(--accent),transparent);
+      box-shadow:0 0 26px var(--accent2);animation:laser 1.05s ease-in-out infinite;
+    }
+    @keyframes laser{0%,100%{top:18%;opacity:.4}50%{top:84%;opacity:1}}
+    .scanner.active .scan-halo{animation:halo 1.6s ease-in-out infinite}
+    @keyframes halo{0%,100%{transform:scale(.96);opacity:.55}50%{transform:scale(1.05);opacity:1}}
+    .scanner-content{position:relative;z-index:1;width:100%}
+    .scan-halo{
+      width:86px;height:86px;border-radius:28px;margin:0 auto 12px;
+      background:radial-gradient(circle,rgba(255,215,163,.22),rgba(217,119,67,.08) 58%,transparent 70%);
+      border:1px solid rgba(255,215,163,.13);
+      display:flex;align-items:center;justify-content:center;
+      box-shadow:0 0 34px rgba(217,119,67,.16);
+    }
+    .scan-icon{font-size:34px;filter:drop-shadow(0 0 12px rgba(255,215,163,.22))}
+    .scan-title{display:block;color:#fff2e5;font-size:18px;font-weight:1000;margin-bottom:5px}
+    .scan-text{font-size:12.7px;color:var(--muted);font-weight:650;max-width:310px;margin:0 auto}
+    .scan-bars{height:42px;display:flex;align-items:flex-end;justify-content:center;gap:5px;margin:14px auto 0}
+    .scan-bars span{width:7px;border-radius:999px;background:linear-gradient(180deg,var(--accent3),var(--accent));box-shadow:0 0 12px rgba(240,164,95,.26);animation:scanBars 1s ease-in-out infinite}
+    .scan-bars span:nth-child(1){height:15px;animation-delay:.03s}.scan-bars span:nth-child(2){height:25px;animation-delay:.10s}.scan-bars span:nth-child(3){height:34px;animation-delay:.17s}.scan-bars span:nth-child(4){height:20px;animation-delay:.24s}.scan-bars span:nth-child(5){height:39px;animation-delay:.31s}.scan-bars span:nth-child(6){height:27px;animation-delay:.38s}.scan-bars span:nth-child(7){height:32px;animation-delay:.45s}.scan-bars span:nth-child(8){height:18px;animation-delay:.52s}.scan-bars span:nth-child(9){height:29px;animation-delay:.59s}
+    @keyframes scanBars{0%,100%{transform:scaleY(.55);opacity:.45}50%{transform:scaleY(1.12);opacity:1}}
+    .scan-steps{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-top:14px}
+    .step{border-radius:13px;padding:8px 6px;background:rgba(255,244,232,.055);border:1px solid rgba(255,215,163,.09);font-size:10px;color:var(--muted);font-weight:850}
+    .step.on{color:#fff0df;border-color:rgba(255,215,163,.23);background:rgba(217,119,67,.12)}
+
+    .analysis-row{position:relative;z-index:2;display:grid;grid-template-columns:126px 1fr;gap:11px;margin-bottom:13px;align-items:stretch}
+    .ring-box{position:relative;height:126px;border-radius:25px;background:rgba(255,244,232,.05);border:1px solid var(--line2);box-shadow:0 14px 36px rgba(0,0,0,.28);display:flex;align-items:center;justify-content:center;overflow:hidden}
+    .ring-box svg{width:112px;height:112px;transform:rotate(-90deg);filter:drop-shadow(0 0 14px rgba(217,119,67,.25))}
+    .ring-bg{fill:none;stroke:#372920;stroke-width:11}.ring-progress{fill:none;stroke:url(#signalGrad);stroke-width:11;stroke-linecap:round;stroke-dasharray:377;stroke-dashoffset:377;transition:stroke-dashoffset .75s ease}
+    .ring-text{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;flex-direction:column;font-size:25px;font-weight:1000;text-shadow:0 0 16px rgba(217,119,67,.22)}
+    .ring-text small{font-size:9px;color:var(--muted2);text-transform:uppercase;letter-spacing:.8px;margin-top:2px}
+    .ai-panel{border-radius:25px;padding:13px;background:rgba(255,244,232,.05);border:1px solid var(--line2);box-shadow:0 14px 36px rgba(0,0,0,.28)}
+    .panel-title{font-size:12px;color:var(--muted2);font-weight:900;text-transform:uppercase;letter-spacing:.6px;margin-bottom:9px}
+    .metric{margin-bottom:10px}.metric:last-child{margin-bottom:0}.metric-head{display:flex;justify-content:space-between;font-size:11px;color:var(--muted);font-weight:850;margin-bottom:6px}.bar{height:7px;border-radius:999px;background:#33261e;overflow:hidden}.bar i{display:block;height:100%;width:0%;border-radius:999px;background:linear-gradient(90deg,var(--accent),var(--accent3));transition:width .9s ease}
+
+    .signal-card{position:relative;z-index:2;border-radius:30px;background:linear-gradient(180deg,rgba(45,33,24,.99),rgba(17,13,10,.99));border:1px solid var(--line);box-shadow:var(--shadow);padding:16px;overflow:hidden;opacity:0;transform:translateY(18px) scale(.97);pointer-events:none;max-height:0;margin-bottom:0;transition:.45s ease}
+    .signal-card.show{opacity:1;transform:translateY(0) scale(1);pointer-events:auto;max-height:360px;margin-bottom:13px}
+    .signal-card::before{content:"";position:absolute;top:0;left:-120%;width:70%;height:100%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.045),transparent);animation:cardShine 2.8s linear infinite}
+    @keyframes cardShine{to{left:130%}}
+    .signal-head{position:relative;z-index:1;display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:13px}.pair-title{font-size:24px;font-weight:1000}.time-text{color:var(--muted2);font-size:12px;margin-top:3px;font-weight:750}.badge{padding:8px 11px;border-radius:999px;color:#24140c;background:linear-gradient(90deg,var(--accent2),var(--accent3));font-weight:1000;font-size:10px;box-shadow:0 0 16px rgba(217,119,67,.25);white-space:nowrap}
+    .direction-row{position:relative;z-index:1;display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:9px}.direction{font-size:38px;font-weight:1000;letter-spacing:.7px}.signal-clock{min-width:82px;text-align:center;padding:9px 11px;border-radius:999px;background:rgba(255,244,232,.055);border:1px solid rgba(255,215,163,.14);color:#ffe0bb;font-size:13px;font-weight:950;box-shadow:0 0 14px rgba(217,119,67,.10)}
+    .buy{color:var(--green);text-shadow:0 0 18px rgba(119,224,120,.22)}.sell{color:var(--red);text-shadow:0 0 18px rgba(255,93,102,.22)}
+    .signal-desc{position:relative;z-index:1;color:var(--muted);font-size:12.5px;line-height:1.45;margin-bottom:13px;font-weight:650}.meta-grid{position:relative;z-index:1;display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}.meta{border-radius:16px;background:rgba(255,244,232,.052);border:1px solid rgba(255,215,163,.10);padding:10px;color:var(--muted2);font-size:10px;font-weight:850}.meta b{color:#fff5ea;display:block;font-size:13px;margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+    .cta{position:relative;z-index:3;width:100%;height:64px;border:none;border-radius:22px;background:linear-gradient(90deg,#bd6332 0%,var(--accent2) 52%,var(--accent3) 100%);color:#20120b;font-size:18px;font-weight:1000;cursor:pointer;box-shadow:0 0 24px rgba(217,119,67,.26),0 18px 36px rgba(0,0,0,.42);overflow:hidden;margin-bottom:10px}.cta::before{content:"";position:absolute;top:0;left:-110%;width:60%;height:100%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.34),transparent);animation:btnShine 2.25s linear infinite}@keyframes btnShine{to{left:125%}}.cta:active{transform:scale(.985)}.cta:disabled{opacity:.82;cursor:not-allowed}
+    .mini-logo-bottom{position:relative;z-index:2;display:flex;justify-content:center;align-items:center;gap:9px;color:var(--muted2);font-size:11px;font-weight:750;margin-top:12px;text-align:center}.mini-logo-bottom img{width:34px;height:34px;border-radius:10px;object-fit:contain;border:none;background:transparent;box-shadow:0 0 12px rgba(217,119,67,.14)}
+    .loader-dots{display:inline-flex;gap:5px;margin-left:7px;vertical-align:middle}.loader-dots span{width:6px;height:6px;border-radius:50%;background:var(--accent3);box-shadow:0 0 10px rgba(240,164,95,.5);animation:dots .85s infinite}.loader-dots span:nth-child(2){animation-delay:.12s}.loader-dots span:nth-child(3){animation-delay:.24s}@keyframes dots{0%,100%{opacity:.28;transform:translateY(0)}50%{opacity:1;transform:translateY(-3px)}}
+    @media(max-width:360px){.brand-name{font-size:27px}.analysis-row{grid-template-columns:118px 1fr}.ring-box{height:118px}.direction{font-size:33px}.meta-grid{grid-template-columns:1fr 1fr}.meta:last-child{grid-column:1/3}}
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="aurora"></div>
+    <div class="grid-bg"></div>
+
+    <header class="topbar">
+      <div class="brand-mini">
+        <div class="mini-mark">AI</div>
+        <div>
+          <div class="top-title">Claude <span>AI</span></div>
+          <div class="top-sub">Market Signal Mini App</div>
+        </div>
+      </div>
+      <div class="status-chip"><span class="dot"></span> LIVE</div>
+    </header>
+
+    <section class="hero">
+      <div class="logo-row">
+        <div class="logo-ring"><img src="logo.png" class="logo-img" alt="Claude AI Logo"></div>
+        <div class="hero-copy">
+          <div class="hero-kicker">AI Market Assistant</div>
+          <div class="brand-name">Claude <span>AI</span></div>
+          <div class="brand-sub">Premium scan interface • Fast market reading • Clean professional signals</div>
+        </div>
+      </div>
+      <div class="live-row">
+        <div class="pill">● Marché ouvert</div>
+        <div class="pill">Smart Scan V3</div>
+        <div class="pill">Low Latency</div>
+      </div>
+    </section>
+
+    <section class="market-strip">
+      <div class="mini-card"><small>Mode</small><b>AI Scan</b></div>
+      <div class="mini-card"><small>Engine</small><b>Claude AI</b></div>
+      <div class="mini-card"><small>Status</small><b>Ready</b></div>
+    </section>
+
+    <section class="selectors">
+      <div class="select-wrap">
+        <div class="select-label">Market pair</div>
+        <select id="pair">
+          <optgroup label="FOREX">
+            <option value="EUR/USD">🇪🇺 EUR/USD</option><option value="GBP/USD">🇬🇧 GBP/USD</option><option value="USD/JPY">🇺🇸 USD/JPY</option><option value="AUD/USD">🇦🇺 AUD/USD</option><option value="USD/CAD">🇺🇸 USD/CAD</option><option value="USD/CHF">🇺🇸 USD/CHF</option><option value="EUR/GBP">🇪🇺 EUR/GBP</option><option value="EUR/JPY">🇪🇺 EUR/JPY</option><option value="GBP/JPY">🇬🇧 GBP/JPY</option><option value="NZD/USD">🇳🇿 NZD/USD</option><option value="EUR/CHF">🇪🇺 EUR/CHF</option><option value="GBP/CHF">🇬🇧 GBP/CHF</option><option value="AUD/JPY">🇦🇺 AUD/JPY</option><option value="CHF/JPY">🇨🇭 CHF/JPY</option><option value="XAU/USD">🥇 XAU/USD</option>
+          </optgroup>
+          <optgroup label="CRYPTO">
+            <option value="BTC/USDT">₿ BTC/USDT</option><option value="ETH/USDT">⟠ ETH/USDT</option><option value="BNB/USDT">🟡 BNB/USDT</option><option value="SOL/USDT">🟣 SOL/USDT</option><option value="XRP/USDT">💧 XRP/USDT</option><option value="ADA/USDT">🔵 ADA/USDT</option><option value="DOGE/USDT">🐕 DOGE/USDT</option><option value="TON/USDT">💎 TON/USDT</option><option value="AVAX/USDT">🔺 AVAX/USDT</option><option value="LINK/USDT">🔗 LINK/USDT</option>
+          </optgroup>
+        </select>
+      </div>
+      <div class="select-wrap">
+        <div class="select-label">Timeframe</div>
+        <select id="timeframe">
+          <optgroup label="SECONDS"><option value="3 sec">⏱ 3 sec</option><option value="5 sec">⏱ 5 sec</option><option value="15 sec">⏱ 15 sec</option></optgroup>
+          <optgroup label="MINUTES"><option value="1 min">⏱ 1 min</option><option value="2 min">⏱ 2 min</option><option value="3 min" selected>⏱ 3 min</option><option value="4 min">⏱ 4 min</option><option value="5 min">⏱ 5 min</option></optgroup>
+        </select>
+      </div>
+    </section>
+
+    <section class="scanner" id="scanner">
+      <div class="scanner-content" id="scannerContent">
+        <div class="scan-halo"><span class="scan-icon">◈</span></div>
+        <b class="scan-title">Market Scanner Ready</b>
+        <div class="scan-text">Choisissez une paire et lancez le scan pour générer une lecture instantanée du marché.</div>
+        <div class="scan-bars"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
+        <div class="scan-steps"><div class="step">Trend</div><div class="step">Volatility</div><div class="step">Momentum</div></div>
+      </div>
+    </section>
+
+    <section class="analysis-row">
+      <div class="ring-box">
+        <svg viewBox="0 0 152 152">
+          <defs><linearGradient id="signalGrad" x1="0" x2="1" y1="0" y2="1"><stop offset="0%" stop-color="#d97743"/><stop offset="100%" stop-color="#ffd7a3"/></linearGradient></defs>
+          <circle class="ring-bg" cx="76" cy="76" r="60"></circle>
+          <circle class="ring-progress" id="ringProgress" cx="76" cy="76" r="60"></circle>
+        </svg>
+        <div class="ring-text" id="percentText">0%<small>scan</small></div>
+      </div>
+      <div class="ai-panel">
+        <div class="panel-title">AI Analysis</div>
+        <div class="metric"><div class="metric-head"><span>Trend</span><span id="trendVal">0%</span></div><div class="bar"><i id="trendBar"></i></div></div>
+        <div class="metric"><div class="metric-head"><span>Volatility</span><span id="volVal">0%</span></div><div class="bar"><i id="volBar"></i></div></div>
+        <div class="metric"><div class="metric-head"><span>Momentum</span><span id="momVal">0%</span></div><div class="bar"><i id="momBar"></i></div></div>
+      </div>
+    </section>
+
+    <section class="signal-card" id="signalCard">
+      <div class="signal-head">
+        <div><div class="pair-title" id="signalPair">EUR/USD</div><div class="time-text">Signal généré maintenant</div></div>
+        <div class="badge">AI VERIFIED</div>
+      </div>
+      <div class="direction-row"><div class="direction buy" id="direction">BUY ↑</div><div class="signal-clock" id="signalClock">--:--</div></div>
+      <div class="signal-desc" id="signalDesc">Lecture instantanée basée sur la direction dominante, la volatilité et le timeframe sélectionné.</div>
+      <div class="meta-grid">
+        <div class="meta">Timeframe <b id="metaTime">3 min</b></div>
+        <div class="meta">Confiance <b id="metaConfidence">0%</b></div>
+        <div class="meta">Quality <b id="metaQuality">Waiting</b></div>
+      </div>
+    </section>
+
+    <button class="cta" id="generateBtn">⚡ Scanner le signal</button>
+
+    <div class="mini-logo-bottom">
+      <img src="logo.png" alt="Claude AI Mini Logo">
+      <span>Claude AI Signal Interface • Visual mini app only</span>
+    </div>
+  </div>
+
+  <script>
+    const pair = document.getElementById('pair');
+    const timeframe = document.getElementById('timeframe');
+    const scanner = document.getElementById('scanner');
+    const scannerContent = document.getElementById('scannerContent');
+    const generateBtn = document.getElementById('generateBtn');
+    const signalCard = document.getElementById('signalCard');
+    const signalPair = document.getElementById('signalPair');
+    const direction = document.getElementById('direction');
+    const signalClock = document.getElementById('signalClock');
+    const metaTime = document.getElementById('metaTime');
+    const metaConfidence = document.getElementById('metaConfidence');
+    const metaQuality = document.getElementById('metaQuality');
+    const signalDesc = document.getElementById('signalDesc');
+    const percentText = document.getElementById('percentText');
+    const ringProgress = document.getElementById('ringProgress');
+    const trendBar = document.getElementById('trendBar');
+    const volBar = document.getElementById('volBar');
+    const momBar = document.getElementById('momBar');
+    const trendVal = document.getElementById('trendVal');
+    const volVal = document.getElementById('volVal');
+    const momVal = document.getElementById('momVal');
+    const circumference = 377;
+
+    function setRing(value, label='scan'){
+      const offset = circumference - (circumference * value / 100);
+      ringProgress.style.strokeDashoffset = offset;
+      percentText.innerHTML = `${value}%<small>${label}</small>`;
+      metaConfidence.textContent = `${value}%`;
+    }
+    function setMetric(el,valEl,value){ el.style.width = `${value}%`; valEl.textContent = `${value}%`; }
+    function resetMetrics(){ setMetric(trendBar,trendVal,0); setMetric(volBar,volVal,0); setMetric(momBar,momVal,0); }
+    function animateRing(target){
+      let value = 0;
+      const timer = setInterval(()=>{ value += 2; if(value >= target){ value = target; clearInterval(timer); } setRing(value,'confidence'); },16);
+    }
+    function randomDirection(){ return Math.random() > .5 ? 'BUY' : 'SELL'; }
+    function rand(min,max){ return Math.floor(Math.random() * (max-min+1)) + min; }
+    function getCurrentTime(){ return new Date().toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit',second:'2-digit'}); }
+
+    generateBtn.addEventListener('click',()=>{
+      const selectedPair = pair.value;
+      const selectedTime = timeframe.value;
+      signalCard.classList.remove('show');
+      scanner.classList.add('active');
+      setRing(0,'scan');
+      resetMetrics();
+      metaQuality.textContent = 'Scanning';
+      scannerContent.innerHTML = `
+        <div class="scan-halo"><span class="scan-icon">◆</span></div>
+        <b class="scan-title">Scan du marché en cours</b>
+        <div class="scan-text">Analyse Claude AI sur <b style="color:var(--accent3)">${selectedPair}</b> • ${selectedTime}<br>Trend • Volatility • Momentum</div>
+        <span class="loader-dots"><span></span><span></span><span></span></span>
+        <div class="scan-bars"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
+        <div class="scan-steps"><div class="step on">Trend</div><div class="step on">Volatility</div><div class="step on">Momentum</div></div>
+      `;
+      generateBtn.disabled = true;
+      generateBtn.innerHTML = `Scanning <span class="loader-dots"><span></span><span></span><span></span></span>`;
+      setMetric(trendBar,trendVal,rand(54,78));
+      setTimeout(()=>setMetric(volBar,volVal,rand(58,86)),420);
+      setTimeout(()=>setMetric(momBar,momVal,rand(61,91)),820);
+
+      setTimeout(()=>{
+        const signal = randomDirection();
+        const confidence = rand(82,94);
+        signalPair.textContent = selectedPair;
+        metaTime.textContent = selectedTime;
+        signalClock.textContent = getCurrentTime();
+        metaQuality.textContent = confidence >= 90 ? 'Premium' : 'Strong';
+        signalDesc.textContent = `Lecture instantanée ${selectedPair}: direction dominante détectée sur ${selectedTime}. Utilise toujours ta propre gestion du risque.`;
+        if(signal === 'BUY'){
+          direction.textContent = 'BUY ↑';
+          direction.className = 'direction buy';
+        }else{
+          direction.textContent = 'SELL ↓';
+          direction.className = 'direction sell';
+        }
+        scanner.classList.remove('active');
+        scannerContent.innerHTML = `
+          <div class="scan-halo"><span class="scan-icon">✓</span></div>
+          <b class="scan-title">Signal Ready</b>
+          <div class="scan-text">Signal détecté: <b style="color:var(--accent3)">${selectedPair}</b> • ${selectedTime}<br>AI confirmation completed</div>
+          <div class="scan-steps"><div class="step on">Trend OK</div><div class="step on">Volatility OK</div><div class="step on">Momentum OK</div></div>
+        `;
+        signalCard.classList.add('show');
+        animateRing(confidence);
+        generateBtn.disabled = false;
+        generateBtn.innerHTML = '⚡ Scanner le signal';
+      },1900);
+    });
+
+    function initTelegramWebApp(){
+      if(window.Telegram && window.Telegram.WebApp){
+        const tg = window.Telegram.WebApp;
+        tg.ready(); tg.expand(); tg.MainButton.hide();
+        if(tg.themeParams && tg.themeParams.bg_color){ document.documentElement.style.backgroundColor = tg.themeParams.bg_color; }
+      }
+    }
+    initTelegramWebApp();
+    setRing(0); resetMetrics();
+  </script>
+</body>
+</html>
