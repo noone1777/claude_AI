@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Claude AI - Market Signal</title>
+  <title>Claude AI Trading - Market Signal</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <style>
     :root{
@@ -272,10 +272,79 @@
     .mini-logo-bottom{position:relative;z-index:2;display:flex;justify-content:center;align-items:center;gap:9px;color:var(--muted2);font-size:11px;font-weight:750;margin-top:12px;text-align:center}.mini-logo-bottom img{width:34px;height:34px;border-radius:10px;object-fit:contain;border:none;background:transparent;box-shadow:0 0 12px rgba(217,119,67,.14)}
     .loader-dots{display:inline-flex;gap:5px;margin-left:7px;vertical-align:middle}.loader-dots span{width:6px;height:6px;border-radius:50%;background:var(--accent3);box-shadow:0 0 10px rgba(240,164,95,.5);animation:dots .85s infinite}.loader-dots span:nth-child(2){animation-delay:.12s}.loader-dots span:nth-child(3){animation-delay:.24s}@keyframes dots{0%,100%{opacity:.28;transform:translateY(0)}50%{opacity:1;transform:translateY(-3px)}}
     @media(max-width:360px){.brand-name{font-size:27px}.analysis-row{grid-template-columns:118px 1fr}.ring-box{height:118px}.direction{font-size:33px}.meta-grid{grid-template-columns:1fr 1fr}.meta:last-child{grid-column:1/3}}
+
+
+    /* ===== Registration / one-time local code gate ===== */
+    .app.locked{display:none}
+    .gate{
+      width:100%;max-width:430px;min-height:100vh;margin:0 auto;padding:18px 14px 24px;
+      display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden;color:var(--text);
+    }
+    .gate.hidden{display:none}
+    .gate::before,.gate::after{content:"";position:absolute;border-radius:50%;pointer-events:none;filter:blur(2px)}
+    .gate::before{width:310px;height:310px;top:-92px;right:-95px;background:rgba(240,164,95,.17)}
+    .gate::after{width:270px;height:270px;bottom:-105px;left:-105px;background:rgba(217,119,67,.13)}
+    .gate-card{
+      position:relative;z-index:2;width:100%;border-radius:32px;padding:20px 16px;
+      background:
+        linear-gradient(140deg,rgba(255,244,232,.09),transparent 42%),
+        radial-gradient(circle at 50% 0%,rgba(217,119,67,.20),transparent 50%),
+        linear-gradient(180deg,rgba(43,33,25,.98),rgba(16,12,10,.99));
+      border:1px solid var(--line);box-shadow:var(--shadow);overflow:hidden;text-align:right;
+    }
+    .gate-card::before{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent,rgba(255,255,255,.04),transparent);transform:translateX(-120%);animation:shine 5s linear infinite;pointer-events:none}
+    .gate-badge{display:inline-flex;align-items:center;gap:7px;border-radius:999px;padding:8px 11px;margin-bottom:13px;background:rgba(217,119,67,.13);border:1px solid rgba(255,215,163,.16);font-size:11px;font-weight:950;color:var(--accent3)}
+    .gate-title{font-size:27px;line-height:1.08;font-weight:1000;letter-spacing:-.4px;margin-bottom:8px;color:#fff8f0}
+    .gate-text{font-size:13px;line-height:1.7;color:var(--muted);font-weight:700;margin-bottom:14px}
+    .gate-steps{display:grid;gap:9px;margin:13px 0 15px}
+    .gate-step{border-radius:18px;padding:10px 12px;background:rgba(255,244,232,.055);border:1px solid var(--line2);font-size:12px;line-height:1.45;color:#ffe6c9;font-weight:850}
+    .gate-input{
+      width:100%;height:56px;border-radius:19px;border:1px solid rgba(255,215,163,.18);outline:none;
+      background:linear-gradient(180deg,rgba(49,37,28,.98),rgba(22,17,13,.98));
+      color:#fff8f0;font-size:15px;font-weight:900;padding:0 14px;text-align:center;margin-bottom:10px;
+      box-shadow:0 12px 26px rgba(0,0,0,.25);
+    }
+    .gate-input::placeholder{color:rgba(203,185,167,.64);font-weight:750}
+    .gate-btn{
+      width:100%;height:58px;border:none;border-radius:20px;margin-bottom:10px;cursor:pointer;
+      background:linear-gradient(90deg,#bd6332 0%,var(--accent2) 52%,var(--accent3) 100%);
+      color:#20120b;font-size:15px;font-weight:1000;box-shadow:0 0 20px rgba(217,119,67,.22),0 15px 30px rgba(0,0,0,.35);
+    }
+    .gate-btn.secondary{background:rgba(255,244,232,.07);color:#ffe3c3;border:1px solid rgba(255,215,163,.15);box-shadow:0 12px 24px rgba(0,0,0,.25)}
+    .gate-btn:active{transform:scale(.985)}
+    .gate-mini{font-size:11px;line-height:1.55;color:var(--muted2);font-weight:700;text-align:center;margin-top:4px}
+    .gate-msg{min-height:22px;text-align:center;font-size:12px;font-weight:900;color:var(--accent3);margin-top:6px;line-height:1.45}
+    .gate-msg.err{color:var(--red)}
+    .gate-msg.ok{color:var(--green)}
+
   </style>
 </head>
 <body>
-  <div class="app">
+
+  <section class="gate" id="gate" dir="rtl">
+    <div class="gate-card">
+      <div class="gate-badge">🔐 ربط الحساب</div>
+      <h1 class="gate-title">قبل ما تستعمل Claude AI Trading، لازمك تسجّل</h1>
+      <p class="gate-text">اضغط على زر التسجيل، كمّل إنشاء الحساب، وبعدها انسخ ID متاع حسابك وابعثه للـ Support باش يجهزلك البوت ويعطيك كود الدخول.</p>
+
+      <div class="gate-steps">
+        <div class="gate-step">1️⃣ سجّل من الرابط الرسمي</div>
+        <div class="gate-step">2️⃣ حط ID متاع حسابك هنا</div>
+        <div class="gate-step">3️⃣ ابعث ID للـ Support باش يجهزلك البوت وخذ كود الدخول</div>
+      </div>
+
+      <button class="gate-btn" id="registerBtn">🚀 التسجيل من الرابط</button>
+      <input class="gate-input" id="userId" type="text" inputmode="numeric" placeholder="اكتب ID متاع الحساب هنا" autocomplete="off">
+      <button class="gate-btn secondary" id="sendTelegramBtn">📩 إرسال ID للـ Support</button>
+      <input class="gate-input" id="accessCode" type="text" placeholder="اكتب كود الدخول هنا" autocomplete="off">
+      <button class="gate-btn" id="unlockBtn">✅ فتح الواجهة</button>
+
+      <div class="gate-msg" id="gateMsg"></div>
+      <p class="gate-mini">ملاحظة: يلزم يتم ربط البوت من قبل الـ Support باش يعطيك الإشارات بالشكل الصحيح.</p>
+    </div>
+  </section>
+
+  <div class="app locked" id="mainApp">
     <div class="aurora"></div>
     <div class="grid-bg"></div>
 
@@ -283,8 +352,8 @@
       <div class="brand-mini">
         <div class="mini-mark">AI</div>
         <div>
-          <div class="top-title">Claude <span>AI</span></div>
-          <div class="top-sub">Market Signal Mini App</div>
+          <div class="top-title">Claude <span>AI Trading</span></div>
+          <div class="top-sub">Trading Signal Mini App</div>
         </div>
       </div>
       <div class="status-chip"><span class="dot"></span> LIVE</div>
@@ -295,8 +364,8 @@
         <div class="logo-ring"><img src="logo.png" class="logo-img" alt="Claude AI Logo"></div>
         <div class="hero-copy">
           <div class="hero-kicker">AI Market Assistant</div>
-          <div class="brand-name">Claude <span>AI</span></div>
-          <div class="brand-sub">Premium scan interface • Fast market reading • Clean professional signals</div>
+          <div class="brand-name">Claude <span>AI Trading</span></div>
+          <div class="brand-sub">Premium trading interface • Fast market reading • Clean professional signals</div>
         </div>
       </div>
       <div class="live-row">
@@ -308,7 +377,7 @@
 
     <section class="market-strip">
       <div class="mini-card"><small>Mode</small><b>AI Scan</b></div>
-      <div class="mini-card"><small>Engine</small><b>Claude AI</b></div>
+      <div class="mini-card"><small>Engine</small><b>Claude AI Trading</b></div>
       <div class="mini-card"><small>Status</small><b>Ready</b></div>
     </section>
 
@@ -377,8 +446,8 @@
     <button class="cta" id="generateBtn">⚡ Scanner le signal</button>
 
     <div class="mini-logo-bottom">
-      <img src="logo.png" alt="Claude AI Mini Logo">
-      <span>Claude AI Signal Interface • Visual mini app only</span>
+      <img src="logo.png" alt="Claude AI Trading Mini Logo">
+      <span>Claude AI Trading Interface • Visual mini app only</span>
     </div>
   </div>
 
@@ -405,6 +474,85 @@
     const volVal = document.getElementById('volVal');
     const momVal = document.getElementById('momVal');
     const circumference = 377;
+
+
+    /* ===== Gate settings: badel ken hedhouma ===== */
+    const REGISTER_LINK = 'https://u3.shortink.io/register?utm_campaign=841884&utm_source=affiliate&utm_medium=sr&a=3ivTCQpsNufP0o&al=1764094&ac=smart-link&cid=948823&code=50START';
+    const TELEGRAM_USERNAME = 'Arabe_support';
+    const VALID_ACCESS_CODES = ['SMART2026', 'VIP2026', 'BOT2026'];
+
+    const gate = document.getElementById('gate');
+    const mainApp = document.getElementById('mainApp');
+    const registerBtn = document.getElementById('registerBtn');
+    const sendTelegramBtn = document.getElementById('sendTelegramBtn');
+    const unlockBtn = document.getElementById('unlockBtn');
+    const userIdInput = document.getElementById('userId');
+    const accessCodeInput = document.getElementById('accessCode');
+    const gateMsg = document.getElementById('gateMsg');
+
+    function setGateMsg(text, type=''){
+      gateMsg.textContent = text;
+      gateMsg.className = 'gate-msg ' + type;
+    }
+
+    function openMainApp(){
+      gate.classList.add('hidden');
+      mainApp.classList.remove('locked');
+      setTimeout(()=>{ window.scrollTo({top:0, behavior:'smooth'}); }, 80);
+    }
+
+    function normalizeCode(code){
+      return code.trim().toUpperCase().replace(/\s+/g, '');
+    }
+
+    registerBtn.addEventListener('click',()=>{
+      window.open(REGISTER_LINK, '_blank');
+      setGateMsg('كمّل التسجيل، وبعدها ارجع حط ID متاعك هنا.', 'ok');
+    });
+
+    sendTelegramBtn.addEventListener('click',()=>{
+      const userId = userIdInput.value.trim();
+      if(!userId){
+        setGateMsg('اكتب ID متاعك الأول.', 'err');
+        userIdInput.focus();
+        return;
+      }
+      localStorage.setItem('pending_user_id', userId);
+      const text = encodeURIComponent('سلام، هذا ID متاعي باش تجهزولي البوت: ' + userId);
+      window.open('https://t.me/' + TELEGRAM_USERNAME + '?text=' + text, '_blank');
+      setGateMsg('تفتحتلك Telegram. ابعث المساج للـ Support باش يجهزلك البوت وخذ كود الدخول.', 'ok');
+    });
+
+    unlockBtn.addEventListener('click',()=>{
+      const code = normalizeCode(accessCodeInput.value);
+      if(!code){
+        setGateMsg('اكتب كود الدخول الأول.', 'err');
+        accessCodeInput.focus();
+        return;
+      }
+
+      const usedKey = 'used_access_code_' + code;
+      if(localStorage.getItem(usedKey) === 'yes'){
+        setGateMsg('هذا الكود استُعمل قبل على نفس الجهاز.', 'err');
+        return;
+      }
+
+      if(!VALID_ACCESS_CODES.includes(code)){
+        setGateMsg('الكود غير صحيح. تأكد من الكود اللي وصلك.', 'err');
+        return;
+      }
+
+      localStorage.setItem(usedKey, 'yes');
+      localStorage.setItem('interface_unlocked', 'yes');
+      localStorage.setItem('last_access_code', code);
+      setGateMsg('تم التفعيل. الواجهة باش تتفتح...', 'ok');
+      setTimeout(openMainApp, 550);
+    });
+
+    if(localStorage.getItem('interface_unlocked') === 'yes'){
+      openMainApp();
+    }
+
 
     function setRing(value, label='scan'){
       const offset = circumference - (circumference * value / 100);
@@ -433,7 +581,7 @@
       scannerContent.innerHTML = `
         <div class="scan-halo"><span class="scan-icon">◆</span></div>
         <b class="scan-title">Scan du marché en cours</b>
-        <div class="scan-text">Analyse Claude AI sur <b style="color:var(--accent3)">${selectedPair}</b> • ${selectedTime}<br>Trend • Volatility • Momentum</div>
+        <div class="scan-text">Analyse Claude AI Trading sur <b style="color:var(--accent3)">${selectedPair}</b> • ${selectedTime}<br>Trend • Volatility • Momentum</div>
         <span class="loader-dots"><span></span><span></span><span></span></span>
         <div class="scan-bars"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
         <div class="scan-steps"><div class="step on">Trend</div><div class="step on">Volatility</div><div class="step on">Momentum</div></div>
